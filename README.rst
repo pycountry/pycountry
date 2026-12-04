@@ -278,6 +278,22 @@ The languages database is similar too:
    >>> bengali.common_name
    'Bangla'
 
+For language-name autocomplete, ``search_fuzzy`` accepts partial names
+and ignores case and accents, just like the country search. Exact names
+or codes rank first; partial names rank by their match position, with
+ISO 639-3 codes breaking ties. Common and inverted names are searched
+too. No translated names or spelling corrections are applied. An empty
+or unmatched query raises ``LookupError``.
+
+.. code:: pycon
+
+   >>> [language.alpha_3 for language in pycountry.languages.search_fuzzy('Norwegian')][:3]
+   ['nor', 'nno', 'nob']
+   >>> pycountry.languages.search_fuzzy('Bangla')[0].name
+   'Bengali'
+   >>> pycountry.languages.search_fuzzy('Anambe')[0].alpha_3
+   'aan'
+
 *********
  Locales
 *********

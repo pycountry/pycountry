@@ -147,6 +147,49 @@ class Languages(pycountry.db.Database):
     data_class = "Language"
     root_key = "639-3"
 
+    def search_fuzzy(self, query: str) -> list[pycountry.db.Data]:
+        """Find languages by code or a partial, accent-insensitive name.
+
+        As with country searches, exact matches take priority over partial
+        names, and earlier matches rank higher. ISO 639-3 codes break ties.
+        No translated names or spelling corrections are applied.
+        """
+        query = remove_accents(query.strip().lower())
+        if not query:
+            raise LookupError(query)
+
+        results: dict[str, tuple[int, pycountry.db.Data]] = {}
+        try:
+            candidate = self.lookup(query)
+        except LookupError:
+            pass
+        else:
+            results[candidate.alpha_3] = (50, candidate)
+
+        for candidate in self:
+            points = results.get(candidate.alpha_3, (0, candidate))[0]
+            for field in ("name", "common_name", "inverted_name"):
+                name = candidate._fields.get(field)
+                if name is None:
+                    continue
+                name = remove_accents(name.lower())
+                if query == name:
+                    points = max(points, 50)
+                elif query in name:
+                    points = max(points, max(5, 30 - 2 * name.find(query)))
+            if points:
+                results[candidate.alpha_3] = (points, candidate)
+
+        if not results:
+            raise LookupError(query)
+
+        return [
+            result[1]
+            for _, result in sorted(
+                results.items(), key=lambda item: (-item[1][0], item[0])
+            )
+        ]
+
 
 class LanguageFamilies(pycountry.db.Database):
     """Provides access to an ISO 639-5 database
