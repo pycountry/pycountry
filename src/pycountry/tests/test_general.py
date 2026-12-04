@@ -527,3 +527,31 @@ def test_subdivisions_with_missing_parents(subdivisions):
         if i.parent_code and not i.parent
     ]
     assert result == []
+
+
+@pytest.mark.parametrize("query", ["Norwegian", "  NORWEGIAN  ", "nor"])
+def test_language_fuzzy_search_exact(query):
+    results = pycountry.languages.search_fuzzy(query)
+    assert results[0] is pycountry.languages.get(alpha_3="nor")
+
+
+def test_language_fuzzy_search_partial():
+    results = pycountry.languages.search_fuzzy("norwegian")
+    codes = [language.alpha_3 for language in results]
+    assert codes[:3] == ["nor", "nno", "nob"]
+    assert len(codes) == len(set(codes))
+
+
+def test_language_fuzzy_search_alternative_names():
+    assert pycountry.languages.search_fuzzy("Bangla")[0].alpha_3 == "ben"
+    assert pycountry.languages.search_fuzzy("German, Swiss")[0].alpha_3 == "gsw"
+
+
+def test_language_fuzzy_search_accents():
+    assert pycountry.languages.search_fuzzy("Anambe")[0].alpha_3 == "aan"
+
+
+@pytest.mark.parametrize("query", ["", "  ", "a language that does not exist"])
+def test_language_fuzzy_search_no_match(query):
+    with pytest.raises(LookupError):
+        pycountry.languages.search_fuzzy(query)

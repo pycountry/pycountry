@@ -4,7 +4,8 @@ Changes
 26.2.17.dev0 (Unreleased
 ------------------------
 
-None yet!
+- Added ``languages.search_fuzzy`` for accent-insensitive partial language-name
+  searches, including common and inverted names. Addresses issue #89.
 
 
 26.2.16 (2026-02-16)
