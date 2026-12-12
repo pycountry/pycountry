@@ -82,6 +82,15 @@ def test_historic_country_fuzzy_search(countries):
     assert results[0] == pycountry.historic_countries.get(alpha_4="BUMM")
 
 
+def test_historic_country_fuzzy_search_ignores_current_subdivisions():
+    historic = pycountry.historic_countries
+    assert historic.search_fuzzy("New") == [historic.get(alpha_4="NHVU")]
+
+    # Georgia and the former Gilbert and Ellice Islands share the code GE.
+    with pytest.raises(LookupError):
+        historic.search_fuzzy("Tbilisi")
+
+
 def test_germany_has_all_attributes(countries):
     germany = pycountry.countries.get(alpha_2="DE")
     assert germany.alpha_2 == "DE"
