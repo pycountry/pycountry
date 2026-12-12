@@ -44,6 +44,7 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
 
     data_class = pycountry.db.Country
     root_key = "3166-1"
+    _include_subdivisions = True
 
     def search_fuzzy(self, query: str) -> list[pycountry.db.Country]:
         query = remove_accents(query.strip().lower())
@@ -63,11 +64,9 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
             pass
 
         # Prio 2: exact matches on subdivision names
-        match_subdivions = pycountry.Subdivisions.match(
-            self=subdivisions, query=query
-        )
-        for candidate in match_subdivions:
-            add_result(candidate.country, 49)
+        if self._include_subdivisions:
+            for candidate in subdivisions.match(query):
+                add_result(candidate.country, 49)
 
         # Prio 3: partial matches on country names
         for candidate in self:
@@ -95,14 +94,12 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
                         break
 
         # Prio 4: partial matches on subdivision names
-        partial_match_subdivisions = pycountry.Subdivisions.partial_match(
-            self=subdivisions, query=query
-        )
-        for candidate in partial_match_subdivisions:
-            v = candidate._fields.get("name")
-            v = remove_accents(v.lower())
-            if query in v:
-                add_result(candidate.country, max([1, 5 - v.find(query)]))
+        if self._include_subdivisions:
+            for candidate in subdivisions.partial_match(query):
+                v = candidate._fields.get("name")
+                v = remove_accents(v.lower())
+                if query in v:
+                    add_result(candidate.country, max([1, 5 - v.find(query)]))
 
         if not results:
             raise LookupError(query)
@@ -123,6 +120,8 @@ class HistoricCountries(ExistingCountries):
 
     data_class = pycountry.db.Country
     root_key = "3166-3"
+    # ISO 3166-2 only describes subdivisions of current countries.
+    _include_subdivisions = False
 
 
 class Scripts(pycountry.db.Database):

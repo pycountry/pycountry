@@ -4,7 +4,8 @@ Changes
 26.2.17.dev0 (Unreleased
 ------------------------
 
-None yet!
+- Exclude present-day subdivisions from ``historic_countries.search_fuzzy``
+  to avoid returning ``None`` or unrelated historic countries.
 
 
 26.2.16 (2026-02-16)
