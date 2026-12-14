@@ -4,7 +4,8 @@ Changes
 26.2.17.dev0 (Unreleased
 ------------------------
 
-None yet!
+- Fix #115: ``countries.search_fuzzy()`` now ranks an exact country name match
+  first, e.g. Niger before Nigeria.
 
 
 26.2.16 (2026-02-16)
