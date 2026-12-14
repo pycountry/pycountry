@@ -51,6 +51,7 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
         # A country-code to points mapping for later sorting countries
         # based on the query's matching incidence.
         results: dict[str, int] = {}
+        exact_matches: set[str] = set()
 
         def add_result(country: "pycountry.db.Country", points: int) -> None:
             results.setdefault(country.alpha_2, 0)
@@ -58,7 +59,9 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
 
         # Prio 1: exact matches on country names
         try:
-            add_result(self.lookup(query), 50)
+            exact_country = self.lookup(query)
+            add_result(exact_country, 50)
+            exact_matches.add(exact_country.alpha_2)
         except LookupError:
             pass
 
@@ -109,10 +112,14 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
 
         sorted_results = [
             self.get(alpha_2=x[0])
-            # sort by points first, by alpha2 code second, and to ensure stable
-            # results the negative value allows us to sort reversely on the
-            # points but ascending on the country code.
-            for x in sorted(results.items(), key=lambda x: (-x[1], x[0]))
+            # an exact country match always comes first (otherwise subdivisions
+            # of another country with the same name can outrank it), then by
+            # points, then by alpha2 code. The negative values allow us to
+            # sort reversely on points but ascending on the country code.
+            for x in sorted(
+                results.items(),
+                key=lambda x: (x[0] not in exact_matches, -x[1], x[0]),
+            )
         ]
         return cast(list[pycountry.db.Country], sorted_results)
 

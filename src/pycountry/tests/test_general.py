@@ -76,6 +76,14 @@ def test_country_fuzzy_search(countries):
     assert pycountry.countries.get(alpha_2="GB") in results[:4]
 
 
+def test_country_fuzzy_search_exact_name_ranks_first(countries):
+    # #115: Nigeria has a subdivision named "Niger" which used to push it
+    # above Niger itself when searching for the exact country name.
+    results = pycountry.countries.search_fuzzy("Niger")
+    assert results[0] == pycountry.countries.get(alpha_2="NE")
+    assert pycountry.countries.get(alpha_2="NG") in results
+
+
 def test_historic_country_fuzzy_search(countries):
     results = pycountry.historic_countries.search_fuzzy("burma")
     assert len(results) == 1
