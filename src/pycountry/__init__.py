@@ -70,6 +70,12 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
             add_result(candidate.country, 49)
 
         # Prio 3: partial matches on country names
+        # A qualifier written in parentheses may follow a comma in ISO names.
+        name, _, qualifier = query.partition(" (")
+        alternate = None
+        if name and qualifier.endswith(")") and qualifier[:-1].strip():
+            alternate = f"{name.rstrip()}, {qualifier[:-1].strip()}"
+
         for candidate in self:
             # Higher priority for a match on the common name
             for v in [
@@ -84,6 +90,9 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
                         add_result(candidate, 40)
                         break
                     v = remove_accents(v.lower())
+                    if v == alternate:
+                        add_result(candidate, 50)
+                        break
                     if query in v:
                         # This prefers countries with a match early in their name
                         # and also balances against countries with a number of

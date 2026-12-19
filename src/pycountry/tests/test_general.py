@@ -76,6 +76,20 @@ def test_country_fuzzy_search(countries):
     assert pycountry.countries.get(alpha_2="GB") in results[:4]
 
 
+@pytest.mark.parametrize(
+    "query, code",
+    [
+        ("bolivia (plurinational state of)", "BO"),
+        ("Venezuela (Bolivarian Republic of)", "VE"),
+        ("Iran (Islamic Republic of)", "IR"),
+    ],
+)
+def test_fuzzy_country_name_with_parenthetical_qualifier(
+    countries, query, code
+):
+    assert countries.search_fuzzy(query)[0].alpha_2 == code
+
+
 def test_historic_country_fuzzy_search(countries):
     results = pycountry.historic_countries.search_fuzzy("burma")
     assert len(results) == 1
