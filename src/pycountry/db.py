@@ -114,8 +114,13 @@ class Database(Generic[T]):
                 continue
             value = value.lower()
             index = self.indices.setdefault(key, {})
-            if value in index:
+            if index.get(value) is obj:
                 del index[value]
+                # Restore the most recently indexed entry sharing this value.
+                for other in reversed(self.objects):
+                    if key in other._fields and other._fields[key].lower() == value:
+                        index[value] = other
+                        break
 
     def _load(self) -> None:
         if self._is_loaded:
