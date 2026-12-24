@@ -118,7 +118,10 @@ class Database(Generic[T]):
                 del index[value]
                 # Restore the most recently indexed entry sharing this value.
                 for other in reversed(self.objects):
-                    if key in other._fields and other._fields[key].lower() == value:
+                    if (
+                        key in other._fields
+                        and other._fields[key].lower() == value
+                    ):
                         index[value] = other
                         break
 
