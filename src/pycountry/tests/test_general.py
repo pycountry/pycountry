@@ -345,6 +345,17 @@ def test_country_remove_entry(countries):
     assert pycountry.countries.get(alpha_2="DE") is None
 
 
+@pytest.mark.parametrize("removed, remaining", [("XA", "XB"), ("XB", "XA")])
+def test_remove_country_with_shared_name(countries, removed, remaining):
+    countries.add_entry(alpha_2="XA", name="Sample")
+    countries.add_entry(alpha_2="XB", name="SAMPLE")
+
+    countries.remove_entry(alpha_2=removed)
+
+    assert countries.get(alpha_2=removed) is None
+    assert countries.get(name="sample") is countries.get(alpha_2=remaining)
+
+
 def test_country_remove_non_existent_entry(countries):
     with pytest.raises(KeyError, match="not found"):
         pycountry.countries.remove_entry(name="Not A Real Country")
