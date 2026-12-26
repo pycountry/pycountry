@@ -89,6 +89,14 @@ ones with fewer matches:
     Country(alpha_2='FR', alpha_3='FRA', flag='🇫🇷', name='France', numeric='250', official_name='French Republic'),
     Country(alpha_2='HN', alpha_3='HND', flag='🇭🇳', name='Honduras', numeric='340', official_name='Republic of Honduras')]
 
+If there are no matches, the search also checks whether one character
+is missing from a country name or its official name:
+
+.. code:: pycon
+
+   >>> pycountry.countries.search_fuzzy('Canda')[0].name
+   'Canada'
+
 Attributes for the country class can be accessed using the
 ``__getattr__`` method. If the requested attribute is a key for the
 country class, it will return the corresponding value. Here are some
