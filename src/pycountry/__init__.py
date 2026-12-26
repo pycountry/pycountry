@@ -39,6 +39,12 @@ def remove_accents(input_str: str) -> str:
     return output_str
 
 
+def _missing_one_character(query: str, name: str) -> bool:
+    if len(name) != len(query) + 1:
+        return False
+    return any(name[:i] + name[i + 1 :] == query for i in range(len(name)))
+
+
 class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
     """Provides access to an ISO 3166 database (Countries)."""
 
@@ -103,6 +109,17 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
             v = remove_accents(v.lower())
             if query in v:
                 add_result(candidate.country, max([1, 5 - v.find(query)]))
+
+        # Only try a missing character when all ordinary matches failed.
+        if not results:
+            for candidate in self:
+                for field in ("name", "official_name"):
+                    name = candidate._fields.get(field)
+                    if name and _missing_one_character(
+                        query, remove_accents(name.lower())
+                    ):
+                        add_result(candidate, 1)
+                        break
 
         if not results:
             raise LookupError(query)

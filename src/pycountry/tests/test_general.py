@@ -76,6 +76,23 @@ def test_country_fuzzy_search(countries):
     assert pycountry.countries.get(alpha_2="GB") in results[:4]
 
 
+@pytest.mark.parametrize(
+    "query, code", [("United State of America", "US"), ("Canda", "CA")]
+)
+def test_country_fuzzy_search_missing_letter(countries, query, code):
+    assert countries.search_fuzzy(query) == [countries.get(alpha_2=code)]
+
+
+def test_country_fuzzy_search_missing_letter_is_a_fallback(countries):
+    # "Sain" already matches Saint Kitts and Nevis, so don't suggest Spain.
+    results = countries.search_fuzzy("Sain")
+    assert countries.get(alpha_2="KN") in results
+    assert countries.get(alpha_2="ES") not in results
+
+    with pytest.raises(LookupError):
+        countries.search_fuzzy("Unted State of America")
+
+
 def test_historic_country_fuzzy_search(countries):
     results = pycountry.historic_countries.search_fuzzy("burma")
     assert len(results) == 1
