@@ -89,8 +89,8 @@ ones with fewer matches:
     Country(alpha_2='FR', alpha_3='FRA', flag='🇫🇷', name='France', numeric='250', official_name='French Republic'),
     Country(alpha_2='HN', alpha_3='HND', flag='🇭🇳', name='Honduras', numeric='340', official_name='Republic of Honduras')]
 
-If there are no matches, the search also checks whether one character
-is missing from a country name or its official name:
+If there are no matches, the search also checks whether one character is
+missing from a country name or its official name:
 
 .. code:: pycon
 
