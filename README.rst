@@ -278,6 +278,17 @@ The languages database is similar too:
    >>> bengali.common_name
    'Bangla'
 
+When a language tag has no exact match, ``languages.lookup()`` uses its
+two- or three-letter primary language code. Script, region and other
+subtags are ignored when selecting the ISO 639 record.
+
+.. code:: pycon
+
+   >>> pycountry.languages.lookup('en-GB').name
+   'English'
+   >>> pycountry.languages.lookup('zh-Hant-TW').alpha_3
+   'zho'
+
 *********
  Locales
 *********

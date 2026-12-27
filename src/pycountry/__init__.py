@@ -1,6 +1,7 @@
 """pycountry"""
 
 import os.path
+import re
 import unicodedata
 from importlib import metadata as _importlib_metadata
 from importlib import resources as _importlib_resources
@@ -146,6 +147,25 @@ class Languages(pycountry.db.Database):
 
     data_class = "Language"
     root_key = "639-3"
+
+    def lookup(self, value: str) -> pycountry.db.Data:
+        """Look up a language, falling back to the primary code of a tag."""
+        try:
+            return super().lookup(value)
+        except LookupError:
+            if not isinstance(value, str):
+                raise
+            tag = re.fullmatch(
+                r"([a-zA-Z]{2,3})(?:-[a-zA-Z0-9]{1,8})+", value
+            )
+            if tag is None:
+                raise
+            primary = tag[1].lower()
+            field = "alpha_2" if len(primary) == 2 else "alpha_3"
+            language = self.indices.get(field, {}).get(primary)
+            if language is not None:
+                return language
+            raise
 
 
 class LanguageFamilies(pycountry.db.Database):
