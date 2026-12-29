@@ -181,6 +181,27 @@ def test_languages():
     assert bengali2 == bengali
 
 
+@pytest.mark.parametrize(
+    ("tag", "alpha_3"),
+    [("en-UK", "eng"), ("ZH-hant-TW", "zho"), ("eng-US", "eng")],
+)
+def test_language_lookup_with_subtags(tag, alpha_3):
+    expected = pycountry.languages.get(alpha_3=alpha_3)
+    assert pycountry.languages.lookup(tag) is expected
+
+
+def test_language_lookup_prefers_exact_name():
+    assert pycountry.languages.lookup("Aka-Bea").name == "Aka-Bea"
+
+
+@pytest.mark.parametrize(
+    "tag", ["zz-UK", "en-", "en--UK", "en_uk", "en-verylongsubtag"]
+)
+def test_language_lookup_rejects_unrecognized_tags(tag):
+    with pytest.raises(LookupError):
+        pycountry.languages.lookup(tag)
+
+
 def test_language_families():
     assert len(pycountry.language_families) == 115
     assert isinstance(list(pycountry.language_families)[0], pycountry.db.Data)
