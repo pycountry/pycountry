@@ -155,9 +155,7 @@ class Languages(pycountry.db.Database):
         except LookupError:
             if not isinstance(value, str):
                 raise
-            tag = re.fullmatch(
-                r"([a-zA-Z]{2,3})(?:-[a-zA-Z0-9]{1,8})+", value
-            )
+            tag = re.fullmatch(r"([a-zA-Z]{2,3})(?:-[a-zA-Z0-9]{1,8})+", value)
             if tag is None:
                 raise
             primary = tag[1].lower()
