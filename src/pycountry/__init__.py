@@ -270,10 +270,11 @@ class Subdivisions(pycountry.db.Database):
 
         sorted_results = [
             self.get(code=x[0])
-            # sort by points first, by alpha2 code second, and to ensure stable
-            # results the negative value allows us to sort reversely on the
-            # points but ascending on the country code.
-            for x in sorted(results.items(), key=lambda x: (-x[1], x[0]))
+            # Prefer the code itself over children matching its parent_code.
+            for x in sorted(
+                results.items(),
+                key=lambda x: (x[0].lower() != query, -x[1], x[0]),
+            )
         ]
         return sorted_results
 

@@ -426,6 +426,12 @@ def test_subdivision_fuzzy_search_match(subdivisions):
     assert results[0].name == "Alabama"
 
 
+def test_subdivision_fuzzy_search_parent_code(subdivisions):
+    results = subdivisions.search_fuzzy("ie-l")
+    assert results[0].code == "IE-L"
+    assert subdivisions.get(code="IE-D") in results[1:]
+
+
 def test_subdivision_fuzzy_search_partial_match(subdivisions):
     results = pycountry.subdivisions.search_fuzzy("Massachusett")
     assert len(results) == 1
