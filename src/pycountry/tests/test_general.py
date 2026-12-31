@@ -76,6 +76,27 @@ def test_country_fuzzy_search(countries):
     assert pycountry.countries.get(alpha_2="GB") in results[:4]
 
 
+@pytest.mark.parametrize(
+    "query, alpha_2",
+    [
+        ("bolivia (plurinational state of)", "BO"),
+        ("Virgin Islands (British)", "VG"),
+        ("Virgin Islands (U.S.)", "VI"),
+        ("Saint Martin, French part", "MF"),
+    ],
+)
+def test_country_fuzzy_qualifier(countries, query, alpha_2):
+    assert countries.search_fuzzy(query) == [countries.get(alpha_2=alpha_2)]
+    with pytest.raises(LookupError):
+        countries.lookup(query)
+
+
+def test_country_fuzzy_qualifier_requires_full_match(countries):
+    with pytest.raises(LookupError) as exc:
+        countries.search_fuzzy("Bolivia (Plurinational)")
+    assert exc.value.args == ("bolivia (plurinational)",)
+
+
 def test_historic_country_fuzzy_search(countries):
     results = pycountry.historic_countries.search_fuzzy("burma")
     assert len(results) == 1

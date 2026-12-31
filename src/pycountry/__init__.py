@@ -105,7 +105,18 @@ class ExistingCountries(pycountry.db.Database[pycountry.db.Country]):
                 add_result(candidate.country, max([1, 5 - v.find(query)]))
 
         if not results:
-            raise LookupError(query)
+            # Keep existing rankings and require the entire qualifier to
+            # match, whether separated by a comma or enclosed in parentheses.
+            if query.endswith(")") and " (" in query:
+                alternative = query[:-1].replace(" (", ", ", 1)
+            elif ", " in query:
+                alternative = query.replace(", ", " (", 1) + ")"
+            else:
+                raise LookupError(query)
+            try:
+                return [self.lookup(alternative)]
+            except LookupError:
+                raise LookupError(query) from None
 
         sorted_results = [
             self.get(alpha_2=x[0])
