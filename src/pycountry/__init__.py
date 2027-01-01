@@ -215,7 +215,7 @@ class Subdivisions(pycountry.db.Database):
     def match(self, query):
         query = remove_accents(query.strip().lower())
         matching_candidates = []
-        for candidate in subdivisions:
+        for candidate in self:
             for v in candidate._fields.values():
                 if v is not None:
                     v = remove_accents(v.lower())
@@ -231,7 +231,7 @@ class Subdivisions(pycountry.db.Database):
     def partial_match(self, query):
         query = remove_accents(query.strip().lower())
         matching_candidates = []
-        for candidate in subdivisions:
+        for candidate in self:
             v = candidate._fields.get("name")
             v = remove_accents(v.lower())
             if query in v:
