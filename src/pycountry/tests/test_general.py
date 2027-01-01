@@ -420,6 +420,20 @@ def test_no_results_lookup_error(countries):
         countries.search_fuzzy(query)
 
 
+def test_subdivision_search_uses_its_own_entries(subdivisions):
+    local = pycountry.Subdivisions(subdivisions.filename)
+    local.add_entry(code="IT-A0", name="Example District", type="District")
+    entry = local.get(code="IT-A0")
+
+    assert local.match("Example District") == [entry]
+    assert local.partial_match("Example Distr") == [entry]
+    assert local.search_fuzzy("Example Distr") == [entry]
+
+    local.remove_entry(code="US-AL")
+    with pytest.raises(LookupError):
+        local.search_fuzzy("Alabama")
+
+
 def test_subdivision_fuzzy_search_match(subdivisions):
     results = pycountry.subdivisions.search_fuzzy("Alabama")
     assert len(results) == 1
